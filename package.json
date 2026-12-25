@@ -1,0 +1,25 @@
+{
+  "name": "platform",
+  "private": true,
+  "version": "0.0.1",
+  "description": "Nimasu platform — publishable @nimasu/* packages, installable platform modules, apps/admin, and shared tooling. Verticals consume this via file: links.",
+  "scripts": {
+    "dev:admin": "pnpm build:shared && pnpm --filter=@nimasu/admin dev",
+    "build:shared": "pnpm --filter \"./packages/**\" --filter \"./platform/**\" -r build",
+    "build": "pnpm build:shared && pnpm --filter=@nimasu/admin build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:up": "docker compose up -d postgres && until docker compose exec -T postgres pg_isready -U nimasu -d nimasu >/dev/null 2>&1; do sleep 1; done"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1",
+    "typescript": "^5.4.5"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@9.1.4"
+}
+

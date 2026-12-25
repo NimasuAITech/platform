@@ -1,0 +1,45 @@
+{
+  "name": "@nimasu/platform-payments",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./interface": {
+      "types": "./dist/interface.d.ts",
+      "import": "./dist/interface.js",
+      "default": "./dist/interface.js"
+    },
+    "./stripe": {
+      "types": "./dist/providers/stripe.d.ts",
+      "import": "./dist/providers/stripe.js",
+      "default": "./dist/providers/stripe.js"
+    }
+  },
+  "dependencies": {
+    "@nimasu/config": "workspace:*",
+    "@nimasu/db-core": "workspace:*",
+    "@nimasu/types": "workspace:*",
+    "drizzle-orm": "^0.36.4",
+    "stripe": "^16.2.0"
+  },
+  "devDependencies": {
+    "@nimasu/tsconfig": "workspace:*",
+    "typescript": "^5.4.5",
+    "@nimasu/tsup-config": "workspace:*",
+    "tsup": "^8.5.1"
+  },
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsup"
+  },
+  "files": [
+    "dist"
+  ]
+}
+

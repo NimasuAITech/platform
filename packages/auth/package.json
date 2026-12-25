@@ -1,0 +1,45 @@
+{
+  "name": "@nimasu/auth",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js",
+      "default": "./dist/server.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js",
+      "default": "./dist/client.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsup"
+  },
+  "dependencies": {
+    "@nimasu/config": "workspace:*",
+    "@nimasu/db-core": "workspace:*",
+    "better-auth": "^1.1.0"
+  },
+  "devDependencies": {
+    "@nimasu/tsconfig": "workspace:*",
+    "typescript": "^5.4.5",
+    "@nimasu/tsup-config": "workspace:*",
+    "tsup": "^8.5.1",
+    "@types/node": "^20.14.0"
+  },
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ]
+}
+

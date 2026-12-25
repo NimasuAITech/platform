@@ -1,0 +1,51 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git add *)",
+      "Bash(mkdir -p /Users/I569415/Documents/zActivity/lmsVenture/packages/ui/src/components)",
+      "Bash(mkdir -p /Users/I569415/Documents/zActivity/lmsVenture/packages/ui/src/lib)",
+      "Bash(git commit *)",
+      "Bash(find *)",
+      "Bash(mv /Users/I569415/Documents/zActivity/lmsVenture /Users/I569415/Documents/zActivity/NimasuVenture)",
+      "Read(//Users/I569415/Documents/zActivity/**)",
+      "Bash(pkill -f \"next dev\")",
+      "Bash(pnpm dev *)",
+      "Bash(pnpm dev:admin)",
+      "Bash(curl -s http://localhost:3000)",
+      "Bash(curl -s \"http://localhost:3000/_next/static/css/app/layout.css?v=1787559862416\")",
+      "Bash(curl -s \"http://localhost:3000/_next/static/css/app/layout.css?v=1787559935510\")",
+      "Bash(curl *)",
+      "Bash(docker --version)",
+      "Bash(docker compose *)",
+      "Bash(pnpm db:migrate *)",
+      "Bash(SKIP_ENV_VALIDATION=true DATABASE_URL=postgresql://nimasu:nimasu@localhost:5432/nimasu DATABASE_DIRECT_URL=postgresql://nimasu:nimasu@localhost:5432/nimasu npx drizzle-kit migrate)",
+      "Bash(git -C /Users/I569415/Documents/zActivity/NimasuVenture status)",
+      "Bash(git -C /Users/I569415/Documents/zActivity/NimasuVenture diff)",
+      "Bash(git *)",
+      "Bash(mkdir -p /Users/I569415/Documents/zActivity/NimasuVenture/apps/web/app/api/edu/courses/\\\\[id\\\\]/sections/\\\\[sectionId\\\\]/lessons)",
+      "Bash(mkdir -p /Users/I569415/Documents/zActivity/NimasuVenture/apps/web/app/api/edu/courses/\\\\[id\\\\]/lessons/\\\\[lessonId\\\\])",
+      "Bash(mkdir -p /Users/I569415/Documents/zActivity/NimasuVenture/apps/web/app/api/edu/courses/\\\\[id\\\\]/enroll)",
+      "Bash(mkdir -p /Users/I569415/Documents/zActivity/NimasuVenture/apps/web/app/api/edu/courses/\\\\[id\\\\])",
+      "Bash(pnpm --filter @nimasu/web typecheck)",
+      "Bash(pnpm --filter @nimasu/edu-shared typecheck)",
+      "Bash(SKIP_ENV_VALIDATION=true DATABASE_URL=postgresql://nimasu:nimasu@localhost:5432/nimasu DATABASE_DIRECT_URL=postgresql://nimasu:nimasu@localhost:5432/nimasu pnpm db:seed *)",
+      "Bash(lsof -ti:3000)",
+      "Bash(lsof -ti:3001)",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\(json.dumps\\(d,indent=2\\)\\)\")",
+      "Bash(pnpm --filter=@nimasu/web typecheck)",
+      "Bash(pnpm install *)",
+      "Bash(sed -n '58,66p' \"apps/web/app/api/edu/channels/[channelId]/messages/route.ts\")",
+      "Bash(sed -n '60,68p' \"apps/web/app/api/edu/channels/[channelId]/read/route.ts\")",
+      "Bash(pnpm db:seed)",
+      "Read(//opt/homebrew/opt/**)",
+      "Read(//Applications/Postgres.app/Contents/**)",
+      "Bash(pnpm --filter @nimasu/qk-shared typecheck)",
+      "Bash(pnpm --filter @nimasu/quickito typecheck)",
+      "Bash(pnpm vertical:migrate quickito)"
+    ]
+  },
+  "disabledMcpjsonServers": [
+    "hs-psr-remote"
+  ]
+}
+

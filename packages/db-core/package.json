@@ -1,0 +1,43 @@
+{
+  "name": "@nimasu/db-core",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./schema": {
+      "types": "./dist/schema/index.d.ts",
+      "import": "./dist/schema/index.js",
+      "default": "./dist/schema/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.0",
+    "@nimasu/config": "workspace:*",
+    "@nimasu/types": "workspace:*",
+    "drizzle-orm": "^0.36.4",
+    "drizzle-zod": "^0.5.1",
+    "postgres": "^3.4.9"
+  },
+  "devDependencies": {
+    "@nimasu/tsconfig": "workspace:*",
+    "@nimasu/tsup-config": "workspace:*",
+    "@types/node": "^20.14.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.4.5"
+  },
+  "type": "module",
+  "files": [
+    "dist"
+  ]
+}
+

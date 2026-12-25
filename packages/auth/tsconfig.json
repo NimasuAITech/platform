@@ -1,0 +1,8 @@
+{
+  "extends": "@nimasu/tsconfig/nextjs.json",
+  "include": ["src"],
+  "compilerOptions": {
+    "noEmit": true
+  }
+}
+

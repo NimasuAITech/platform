@@ -1,0 +1,32 @@
+{
+  "name": "@nimasu/core-rbac",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsup"
+  },
+  "dependencies": {
+    "@nimasu/types": "workspace:*"
+  },
+  "devDependencies": {
+    "@nimasu/tsconfig": "workspace:*",
+    "typescript": "^5.4.5",
+    "@nimasu/tsup-config": "workspace:*",
+    "tsup": "^8.5.1"
+  },
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ]
+}
+

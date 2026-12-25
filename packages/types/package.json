@@ -1,0 +1,29 @@
+{
+  "name": "@nimasu/types",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@nimasu/tsconfig": "workspace:*",
+    "@nimasu/tsup-config": "workspace:*",
+    "tsup": "^8.5.1",
+    "typescript": "^5.4.5"
+  },
+  "type": "module",
+  "files": [
+    "dist"
+  ]
+}
+

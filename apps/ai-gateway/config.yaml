@@ -1,0 +1,62 @@
+model_list:
+  # Anthropic
+  - model_name: claude-3-5-haiku-20251001
+    litellm_params:
+      model: anthropic/claude-3-5-haiku-20251001
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+  - model_name: claude-3-5-sonnet-20241022
+    litellm_params:
+      model: anthropic/claude-3-5-sonnet-20241022
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+  - model_name: claude-opus-4-7
+    litellm_params:
+      model: anthropic/claude-opus-4-7
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+  # OpenAI
+  - model_name: gpt-4o-mini
+    litellm_params:
+      model: openai/gpt-4o-mini
+      api_key: os.environ/OPENAI_API_KEY
+
+  - model_name: gpt-4o
+    litellm_params:
+      model: openai/gpt-4o
+      api_key: os.environ/OPENAI_API_KEY
+
+  # Google
+  - model_name: gemini-1.5-flash
+    litellm_params:
+      model: gemini/gemini-1.5-flash
+      api_key: os.environ/GOOGLE_API_KEY
+
+  - model_name: gemini-1.5-pro
+    litellm_params:
+      model: gemini/gemini-1.5-pro
+      api_key: os.environ/GOOGLE_API_KEY
+
+litellm_settings:
+  # Drop unsupported params silently rather than erroring
+  drop_params: true
+  # Add x-tenant-id and x-module-id to logs for cost attribution
+  success_callback: []
+  failure_callback: []
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  # Only allow requests with a valid bearer token
+  # Vercel apps use LITELLM_API_KEY (= LITELLM_MASTER_KEY) as the bearer
+  database_connection_pool_limit: 10
+
+router_settings:
+  # Retry failed requests once before failing
+  num_retries: 1
+  retry_after: 1
+  # Timeout per request (seconds)
+  timeout: 60
+  # Fall back to cheaper model on rate limit
+  allowed_fails: 2
+  cooldown_time: 30
+

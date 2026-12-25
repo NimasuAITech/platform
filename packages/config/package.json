@@ -1,0 +1,34 @@
+{
+  "name": "@nimasu/config",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@t3-oss/env-nextjs": "^0.10.1",
+    "zod": "^3.23.4"
+  },
+  "devDependencies": {
+    "@nimasu/tsconfig": "workspace:*",
+    "@nimasu/tsup-config": "workspace:*",
+    "@types/node": "^20.14.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.4.5"
+  },
+  "type": "module",
+  "files": [
+    "dist"
+  ]
+}
+

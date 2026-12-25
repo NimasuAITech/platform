@@ -1,0 +1,13 @@
+{
+  "files": [],
+  "references": [
+    { "path": "apps/admin" },
+    { "path": "packages/db-core" },
+    { "path": "packages/ui" },
+    { "path": "packages/api-client" },
+    { "path": "packages/types" },
+    { "path": "packages/config" },
+    { "path": "packages/auth" }
+  ]
+}
+

@@ -1,0 +1,8 @@
+packages:
+  - "apps/admin"
+  - "apps/ai-gateway"
+  - "packages/*"
+  - "platform/*"
+  - "platform/_core/*"
+  - "tooling/*"
+

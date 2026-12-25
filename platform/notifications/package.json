@@ -1,0 +1,37 @@
+{
+  "name": "@nimasu/platform-notifications",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@nimasu/config": "workspace:*",
+    "@nimasu/types": "workspace:*",
+    "resend": "^3.4.0",
+    "react": "^18.3.1",
+    "@react-email/components": "^0.0.22",
+    "drizzle-orm": "^0.36.4"
+  },
+  "devDependencies": {
+    "@nimasu/tsconfig": "workspace:*",
+    "typescript": "^5.4.5",
+    "@types/react": "^18.3.3",
+    "@nimasu/tsup-config": "workspace:*",
+    "tsup": "^8.5.1"
+  },
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsup"
+  },
+  "files": [
+    "dist"
+  ]
+}
+

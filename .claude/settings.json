@@ -1,0 +1,35 @@
+{
+  "alwaysThinkingEnabled": false,
+  "enabledPlugins": {
+    "psr-compliance@security-hub": true
+  },
+  "env": {
+    "ANTHROPIC_AUTH_TOKEN": "1569e665-9a3e-4e55-af61-ca58c843fdc0",
+    "ANTHROPIC_BASE_URL": "http://localhost:6655/anthropic/",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-latest",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-latest",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-latest",
+    "ANTHROPIC_MODEL": "claude-sonnet-latest",
+    "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS": "1",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "DISABLE_ERROR_REPORTING": "1",
+    "DISABLE_TELEMETRY": "1",
+    "ENABLE_TOOL_SEARCH": "false",
+    "OTEL_EXPORTER_OTLP_METRICS_ENDPOINT": "http://localhost:6655/otel/v1/metrics",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
+    "OTEL_METRICS_EXPORTER": "otlp"
+  },
+  "extraKnownMarketplaces": {
+    "security-hub": {
+      "source": {
+        "source": "git",
+        "url": "https://github.tools.sap/Security-Hub/s4c-mcp-server.git"
+      }
+    }
+  },
+  "gitAttribution": false,
+  "includeCoAuthoredBy": false,
+  "autoMemoryDirectory": "/Users/I569415/Documents/zActivity/lmsVenture/.claude/memory"
+}
+
