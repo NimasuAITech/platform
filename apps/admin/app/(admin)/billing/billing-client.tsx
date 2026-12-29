@@ -8,9 +8,11 @@ import { SUPPORTED_CURRENCIES, formatCurrency, convertFromUsd } from "../../../l
 
 export function BillingClient({
   initialTenants,
+  plans = [],
   allModules,
 }: {
   initialTenants: AdminTenantBillingRow[];
+  plans?: { id: string; name: string; priceMonthly: string }[];
   allModules: {
     moduleId: string;
     name: string;
@@ -54,6 +56,7 @@ export function BillingClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           status: row.status,
+          planId: row.planId,
           currency: row.currency,
           country: row.country,
           activeModules: row.activeModuleIds,
@@ -104,13 +107,27 @@ export function BillingClient({
                     <select
                       value={t.status}
                       onChange={(e) => updateRow(t.id, { status: e.target.value })}
-                      className="h-8 rounded-lg border border-input bg-background px-2 text-xs font-semibold"
+                      className="h-8 rounded-lg border border-input bg-background px-2 text-xs font-semibold block w-full"
                     >
                       <option value="trial">Trial (14d)</option>
                       <option value="active">Active (Paid)</option>
                       <option value="suspended">Suspended</option>
                       <option value="cancelled">Cancelled</option>
                     </select>
+                    {plans.length > 0 && (
+                      <select
+                        value={t.planId ?? ""}
+                        onChange={(e) => updateRow(t.id, { planId: e.target.value || null })}
+                        className="h-7 rounded-lg border border-input bg-background px-2 text-[11px] block w-full"
+                      >
+                        <option value="">— Plan —</option>
+                        {plans.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} (₹{Number(p.priceMonthly).toLocaleString("en-IN")})
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     {t.status === "trial" && (
                       <div className="flex items-center gap-2">
                         <span className={`text-[11px] ${t.isTrialExpired ? "text-red-600 font-semibold" : "text-muted-foreground"}`}>

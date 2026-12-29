@@ -1,5 +1,5 @@
 import { unstable_noStore as noStore } from "next/cache";
-import { db, tenants, moduleRegistry, tenantModules, subscriptions } from "@nimasu/db-core";
+import { db, tenants, moduleRegistry, tenantModules, subscriptions, plans } from "@nimasu/db-core";
 import { eq } from "drizzle-orm";
 import { SUPPORTED_CURRENCIES, convertFromUsd, formatCurrency } from "./currency";
 
@@ -9,21 +9,22 @@ export type { CurrencyInfo } from "./currency";
 export const TRIAL_DAYS = 14;
 
 export const DEFAULT_MODULE_PRICES_USD: Record<string, number> = {
-  "qk-enquiry": 19,
-  "qk-inventory": 29,
-  "qk-bom": 29,
-  "qk-sales": 29,
-  "qk-purchase": 29,
-  "qk-billing": 25,
-  "qk-compliance": 19,
-  branding: 0,
-  "landing-page": 0,
-  "file-service": 0,
-  notifications: 0,
-  "ai-gateway": 0,
-  audit: 0,
-  "feature-flags": 0,
-  payments: 0,
+  "qk-enquiry": 1,
+  "qk-inventory": 1,
+  "qk-bom": 1,
+  "qk-sales": 1,
+  "qk-purchase": 1,
+  "qk-billing": 1,
+  "qk-compliance": 1,
+  branding: 1,
+  "landing-page": 1,
+  "file-service": 1,
+  notifications: 1,
+  "ai-gateway": 1,
+  audit: 1,
+  "feature-flags": 1,
+  payments: 1,
+  support: 1,
 };
 
 export interface ModulePricingItem {
@@ -61,6 +62,7 @@ export interface AdminTenantBillingRow {
   id: string;
   name: string;
   slug: string;
+  planId: string | null;
   status: string;
   trialEndsAt: string | null;
   trialDaysLeft: number;
@@ -70,6 +72,11 @@ export interface AdminTenantBillingRow {
   activeModuleIds: string[];
   monthlyTotalLocal: number;
   monthlyTotalUsd: number;
+}
+
+export async function listPlans() {
+  noStore();
+  return db.select().from(plans);
 }
 
 export async function listTenantBillingRows(): Promise<AdminTenantBillingRow[]> {
@@ -118,6 +125,7 @@ export async function listTenantBillingRows(): Promise<AdminTenantBillingRow[]> 
       id: t.id,
       name: t.name,
       slug: t.slug,
+      planId: t.planId ?? null,
       status: t.status,
       trialEndsAt: trialEndsAt.toISOString(),
       trialDaysLeft,
