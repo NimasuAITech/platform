@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdminToken, getAdminTokenFromCookie } from "../../../../../lib/auth";
 import { installModule, uninstallModule } from "@nimasu/core-registry";
+import { db, tenants } from "@nimasu/db-core";
+import { eq } from "drizzle-orm";
+import { invalidateTenantCache } from "@nimasu/core-tenant";
 
 export async function POST(
   req: NextRequest,
@@ -31,6 +34,12 @@ export async function POST(
   } else {
     return NextResponse.json({ error: "action must be install or uninstall" }, { status: 400 });
   }
+
+  const tenant = await db.query.tenants.findFirst({
+  where: eq(tenants.id, id),
+  columns: { slug: true },
+  });
+  if (tenant) await invalidateTenantCache(id, tenant.slug);
 
   return NextResponse.json({ ok: true, action, moduleId });
 }
