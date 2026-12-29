@@ -6,6 +6,8 @@ import {
   LayoutDashboard,
   Building2,
   Package,
+  CreditCard,
+  DollarSign,
   Flag,
   Settings,
   ChevronRight,
@@ -16,6 +18,8 @@ import { cn } from "@nimasu/ui";
 const NAV = [
   { id: "dashboard", label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { id: "tenants", label: "Tenants", href: "/tenants", icon: Building2 },
+  { id: "billing", label: "Billing & Trials", href: "/billing", icon: CreditCard },
+  { id: "pricing", label: "Module Pricing", href: "/pricing", icon: DollarSign },
   { id: "modules", label: "Modules", href: "/modules", icon: Package },
   { id: "flags", label: "Feature Flags", href: "/flags", icon: Flag },
   { id: "settings", label: "Settings", href: "/settings", icon: Settings },

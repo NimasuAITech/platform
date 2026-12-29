@@ -1,96 +1,80 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@nimasu/db-core";
-import { tenants } from "@nimasu/db-core";
-import { eq } from "drizzle-orm";
-import { verifyAdminToken, getAdminTokenFromCookie } from "../../../../lib/auth";
+import { db, tenants, tenantModules } from "@nimasu/db-core";
+import { eq, and } from "drizzle-orm";
 import { invalidateTenantCache } from "@nimasu/core-tenant";
+import { verifyAdminToken, getAdminTokenFromCookie } from "../../../../lib/auth";
+import { SUPPORTED_CURRENCIES } from "../../../../lib/billing";
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const { id } = await params;
+const VALID_STATUSES = ["trial", "active", "suspended", "cancelled"] as const;
+
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const token = getAdminTokenFromCookie(req.headers.get("cookie") ?? "");
   if (!verifyAdminToken(token)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const tenant = await db.query.tenants.findFirst({
-    where: eq(tenants.id, id),
-    columns: { id: true, slug: true },
-  });
+  const { id } = await params;
+  const body = (await req.json()) as {
+    status?: string;
+    currency?: string;
+    country?: string;
+    activeModules?: string[];
+    extendTrialDays?: number;
+  };
 
+  const tenant = await db.query.tenants.findFirst({ where: eq(tenants.id, id) });
   if (!tenant) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ error: "Tenant not found" }, { status: 404 });
   }
 
-  // Cascade deletes all tenant-scoped data via FK onDelete: "cascade"
-  await db.delete(tenants).where(eq(tenants.id, id));
+  if (body.status && !VALID_STATUSES.includes(body.status as any)) {
+    return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+  }
+  if (body.currency && !SUPPORTED_CURRENCIES[body.currency.toUpperCase()]) {
+    return NextResponse.json({ error: "Unsupported currency" }, { status: 400 });
+  }
 
-  await invalidateTenantCache(tenant.id, tenant.slug);
+  const currentMeta = (tenant.metadata ?? {}) as Record<string, unknown>;
+  const updatedMeta = {
+    ...currentMeta,
+    ...(body.currency ? { currency: body.currency.toUpperCase() } : {}),
+    ...(body.country ? { country: body.country.toUpperCase() } : {}),
+  };
 
-  return NextResponse.json({ ok: true });
+  const updates: Record<string, unknown> = {
+    metadata: updatedMeta,
+    updatedAt: new Date(),
+  };
+  if (body.status) updates.status = body.status;
+  if (typeof body.extendTrialDays === "number" && body.extendTrialDays > 0) {
+    updates.trialEndsAt = new Date(Date.now() + body.extendTrialDays * 86_400_000);
+  }
+
+  await db.update(tenants).set(updates).where(eq(tenants.id, id));
+
+  if (Array.isArray(body.activeModules)) {
+    const existing = await db.select().from(tenantModules).where(eq(tenantModules.tenantId, id));
+    const desired = new Set(body.activeModules);
+    for (const row of existing) {
+      const nextStatus = desired.has(row.moduleId) ? "active" : "disabled";
+      if (row.status !== nextStatus) {
+        await db
+          .update(tenantModules)
+          .set({ status: nextStatus })
+          .where(and(eq(tenantModules.tenantId, id), eq(tenantModules.moduleId, row.moduleId)));
+      }
+    }
+    const existingIds = new Set(existing.map((e) => e.moduleId));
+    const toInsert = body.activeModules.filter((m) => !existingIds.has(m));
+    if (toInsert.length > 0) {
+      await db
+        .insert(tenantModules)
+        .values(toInsert.map((moduleId) => ({ tenantId: id, moduleId, status: "active" as const })))
+        .onConflictDoNothing();
+    }
+  }
+
+  await invalidateTenantCache(tenant.id, tenant.slug).catch(() => {});
+
+  return NextResponse.json({ data: { id, status: body.status ?? tenant.status, metadata: updatedMeta } });
 }
-
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const { id } = await params;
-  const token = getAdminTokenFromCookie(req.headers.get("cookie") ?? "");
-  if (!verifyAdminToken(token)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const tenant = await db.query.tenants.findFirst({
-    where: eq(tenants.id, id),
-  });
-
-  if (!tenant) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
-  }
-
-  return NextResponse.json(tenant);
-}
-
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const { id } = await params;
-  const token = getAdminTokenFromCookie(req.headers.get("cookie") ?? "");
-  if (!verifyAdminToken(token)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  let body: { name?: string; customDomain?: string; planId?: string };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
-  }
-
-  const updates: Record<string, unknown> = {};
-  if (body.name) updates.name = body.name;
-  if (body.customDomain !== undefined) updates.customDomain = body.customDomain || null;
-  if (body.planId) updates.planId = body.planId;
-
-  if (Object.keys(updates).length === 0) {
-    return NextResponse.json({ error: "No updates provided" }, { status: 400 });
-  }
-
-  const [updated] = await db
-    .update(tenants)
-    .set({ ...updates, updatedAt: new Date() } as Parameters<typeof db.update>[0] extends infer T ? any : never)
-    .where(eq(tenants.id, id))
-    .returning();
-
-  if (!updated) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
-  }
-
-  await invalidateTenantCache(updated.id, updated.slug);
-
-  return NextResponse.json(updated);
-}
-
