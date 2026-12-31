@@ -1,5 +1,5 @@
 import { unstable_noStore as noStore } from "next/cache";
-import { db, tenants, moduleRegistry, tenantModules, subscriptions, plans } from "@nimasu/db-core";
+import { db, tenants, moduleRegistry, tenantModules, subscriptions, plans, brandingConfigs } from "@nimasu/db-core";
 import { eq } from "drizzle-orm";
 import { SUPPORTED_CURRENCIES, convertFromUsd, formatCurrency } from "./currency";
 
@@ -72,6 +72,8 @@ export interface AdminTenantBillingRow {
   activeModuleIds: string[];
   monthlyTotalLocal: number;
   monthlyTotalUsd: number;
+  primaryColor: string;
+  accentColor: string;
 }
 
 export async function listPlans() {
@@ -81,12 +83,14 @@ export async function listPlans() {
 
 export async function listTenantBillingRows(): Promise<AdminTenantBillingRow[]> {
   noStore();
-  const [allTenants, allInstalled, pricing, subs] = await Promise.all([
+  const [allTenants, allInstalled, pricing, subs, allBrandings] = await Promise.all([
     db.select().from(tenants),
     db.select().from(tenantModules),
     listModulePricing(),
     db.select().from(subscriptions),
+    db.select().from(brandingConfigs),
   ]);
+  const brandingByTenant = new Map(allBrandings.map((b) => [b.tenantId, b]));
 
   const pricingMap = new Map(pricing.map((p) => [p.moduleId, p]));
   const subByTenant = new Map(subs.map((s) => [s.tenantId, s]));
@@ -121,6 +125,7 @@ export async function listTenantBillingRows(): Promise<AdminTenantBillingRow[]> 
       monthlyTotalLocal += local;
     }
 
+    const brand = brandingByTenant.get(t.id);
     return {
       id: t.id,
       name: t.name,
@@ -135,6 +140,8 @@ export async function listTenantBillingRows(): Promise<AdminTenantBillingRow[]> 
       activeModuleIds,
       monthlyTotalLocal: Math.round(monthlyTotalLocal * 100) / 100,
       monthlyTotalUsd: Math.round(monthlyTotalUsd * 100) / 100,
+      primaryColor: brand?.primaryColor ?? "#08775b",
+      accentColor: brand?.accentColor ?? "#0ca77d",
     };
   });
 }

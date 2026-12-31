@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db, tenants, tenantModules, plans, subscriptions } from "@nimasu/db-core";
+import { db, tenants, tenantModules, plans, subscriptions, brandingConfigs } from "@nimasu/db-core";
 import { eq, and } from "drizzle-orm";
 import { invalidateTenantCache } from "@nimasu/core-tenant";
 import { verifyAdminToken, getAdminTokenFromCookie } from "../../../../lib/auth";
@@ -22,6 +22,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     country?: string;
     activeModules?: string[];
     extendTrialDays?: number;
+    primaryColor?: string;
+    accentColor?: string;
   };
 
   const tenant = await db.query.tenants.findFirst({ where: eq(tenants.id, id) });
@@ -162,6 +164,29 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         status: subStatus,
         currentPeriodStart: periodStart,
         currentPeriodEnd: periodEnd,
+      });
+    }
+  }
+
+  if (body.primaryColor || body.accentColor) {
+    const existingBrand = await db.query.brandingConfigs.findFirst({
+      where: eq(brandingConfigs.tenantId, id),
+    });
+    if (existingBrand) {
+      await db
+        .update(brandingConfigs)
+        .set({
+          ...(body.primaryColor ? { primaryColor: body.primaryColor } : {}),
+          ...(body.accentColor ? { accentColor: body.accentColor } : {}),
+          updatedAt: new Date(),
+        })
+        .where(eq(brandingConfigs.tenantId, id));
+    } else {
+      await db.insert(brandingConfigs).values({
+        tenantId: id,
+        primaryColor: body.primaryColor ?? "#08775b",
+        accentColor: body.accentColor ?? "#0ca77d",
+        fontFamily: "Manrope",
       });
     }
   }
