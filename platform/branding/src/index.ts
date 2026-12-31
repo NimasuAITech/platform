@@ -5,12 +5,33 @@ import { eq } from "drizzle-orm";
 import { Redis } from "@upstash/redis";
 import { env } from "@nimasu/config";
 
-const redis = new Redis({
-  url: env.UPSTASH_REDIS_REST_URL,
-  token: env.UPSTASH_REDIS_REST_TOKEN,
-});
+const nullRedis = {
+  get: async <T>(_k: string): Promise<T | null> => null,
+  set: async (..._args: unknown[]): Promise<void> => {},
+  del: async (..._args: unknown[]): Promise<void> => {},
+} as unknown as Redis;
+
+const redis = env.DISABLE_REDIS
+  ? nullRedis
+  : new Redis({
+      url: env.UPSTASH_REDIS_REST_URL,
+      token: env.UPSTASH_REDIS_REST_TOKEN,
+    });
 
 const BRANDING_CACHE_TTL = 600; // 10 minutes
+const REDIS_READ_TIMEOUT_MS = 250;
+
+async function fastRedisGet<T>(key: string): Promise<T | null> {
+  if (env.DISABLE_REDIS) return null;
+  try {
+    return await Promise.race<T | null>([
+      redis.get<T>(key),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), REDIS_READ_TIMEOUT_MS)),
+    ]);
+  } catch {
+    return null;
+  }
+}
 
 export interface BrandingConfig {
   tenantId: string;
@@ -28,10 +49,8 @@ export interface BrandingConfig {
 
 export async function getBranding(tenantId: string): Promise<BrandingConfig | null> {
   const cacheKey = `branding:${tenantId}`;
-  try {
-    const cached = await redis.get<BrandingConfig>(cacheKey);
-    if (cached) return cached;
-  } catch { /* redis unavailable, fall through to DB */ }
+  const cached = await fastRedisGet<BrandingConfig>(cacheKey);
+  if (cached) return cached;
 
   const result = await withTenant(tenantId, async (tx) => {
     return tx.query.brandingConfigs.findFirst({
@@ -55,7 +74,10 @@ export async function getBranding(tenantId: string): Promise<BrandingConfig | nu
     emailReplyTo: result.emailReplyTo,
   };
 
-  try { await redis.set(cacheKey, config, { ex: BRANDING_CACHE_TTL }); } catch { /* ignore */ }
+  // Populate cache in the background so page rendering is never blocked by Redis writes.
+  if (!env.DISABLE_REDIS) {
+    void redis.set(cacheKey, config, { ex: BRANDING_CACHE_TTL }).catch(() => {});
+  }
   return config;
 }
 

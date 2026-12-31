@@ -17,6 +17,19 @@ const redis = env.DISABLE_REDIS
   : new Redis({ url: env.UPSTASH_REDIS_REST_URL, token: env.UPSTASH_REDIS_REST_TOKEN });
 
 const TENANT_CONTEXT_CACHE_TTL = 600; // 10 minutes
+const REDIS_READ_TIMEOUT_MS = 250;
+
+async function fastRedisGet<T>(key: string): Promise<T | null> {
+  if (env.DISABLE_REDIS) return null;
+  try {
+    return await Promise.race<T | null>([
+      redis.get<T>(key),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), REDIS_READ_TIMEOUT_MS)),
+    ]);
+  } catch {
+    return null;
+  }
+}
 
 function buildMetadata(raw: unknown): TenantContext["metadata"] {
   const institutionType = (raw as Record<string, unknown>)
@@ -26,10 +39,8 @@ function buildMetadata(raw: unknown): TenantContext["metadata"] {
 
 export async function resolveTenantBySlug(slug: string): Promise<TenantContext | null> {
   const cacheKey = `tenant:slug:${slug}`;
-  try {
-    const cached = await redis.get<TenantContext>(cacheKey);
-    if (cached) return cached;
-  } catch { /* redis unavailable, fall through to DB */ }
+  const cached = await fastRedisGet<TenantContext>(cacheKey);
+  if (cached) return cached;
 
   const tenant = await db.query.tenants.findFirst({
     where: eq(tenants.slug, slug),
@@ -49,7 +60,9 @@ export async function resolveTenantBySlug(slug: string): Promise<TenantContext |
     metadata: buildMetadata(tenant.metadata),
   };
 
-  try { await redis.set(cacheKey, ctx, { ex: TENANT_CONTEXT_CACHE_TTL }); } catch { /* ignore */ }
+  if (!env.DISABLE_REDIS) {
+    void redis.set(cacheKey, ctx, { ex: TENANT_CONTEXT_CACHE_TTL }).catch(() => {});
+  }
   return ctx;
 }
 
@@ -57,10 +70,8 @@ export async function resolveTenantByCustomDomain(
   domain: string
 ): Promise<TenantContext | null> {
   const cacheKey = `tenant:domain:${domain}`;
-  try {
-    const cached = await redis.get<TenantContext>(cacheKey);
-    if (cached) return cached;
-  } catch { /* redis unavailable, fall through to DB */ }
+  const cached = await fastRedisGet<TenantContext>(cacheKey);
+  if (cached) return cached;
 
   const tenant = await db.query.tenants.findFirst({
     where: eq(tenants.customDomain, domain),
@@ -80,7 +91,9 @@ export async function resolveTenantByCustomDomain(
     metadata: buildMetadata(tenant.metadata),
   };
 
-  try { await redis.set(cacheKey, ctx, { ex: TENANT_CONTEXT_CACHE_TTL }); } catch { /* ignore */ }
+  if (!env.DISABLE_REDIS) {
+    void redis.set(cacheKey, ctx, { ex: TENANT_CONTEXT_CACHE_TTL }).catch(() => {});
+  }
   return ctx;
 }
 

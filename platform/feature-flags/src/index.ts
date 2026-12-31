@@ -16,11 +16,28 @@ const redis = env.DISABLE_REDIS
   : new Redis({ url: env.UPSTASH_REDIS_REST_URL, token: env.UPSTASH_REDIS_REST_TOKEN });
 
 const FLAG_CACHE_TTL = 300; // 5 minutes
+const REDIS_READ_TIMEOUT_MS = 250;
+
+interface CachedFlag {
+  value: boolean | null;
+}
+
+async function fastRedisGet(key: string): Promise<CachedFlag | null> {
+  if (env.DISABLE_REDIS) return null;
+  try {
+    return await Promise.race<CachedFlag | null>([
+      redis.get<CachedFlag>(key),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), REDIS_READ_TIMEOUT_MS)),
+    ]);
+  } catch {
+    return null;
+  }
+}
 
 async function getOverride(tenantId: string, flag: FeatureFlag): Promise<boolean | null> {
   const cacheKey = `flag:override:${tenantId}:${flag}`;
-  const cached = await redis.get<boolean | null>(cacheKey);
-  if (cached !== undefined) return cached;
+  const cached = await fastRedisGet(cacheKey);
+  if (cached && "value" in cached) return cached.value;
 
   const row = await withTenant(tenantId, async (tx) => {
     return tx.query.featureFlagOverrides.findFirst({
@@ -32,14 +49,16 @@ async function getOverride(tenantId: string, flag: FeatureFlag): Promise<boolean
   });
 
   const value = row?.value ?? null;
-  await redis.set(cacheKey, value, { ex: FLAG_CACHE_TTL });
+  if (!env.DISABLE_REDIS) {
+    void redis.set(cacheKey, { value }, { ex: FLAG_CACHE_TTL }).catch(() => {});
+  }
   return value;
 }
 
 async function getPlanFeature(tenantId: string, flag: FeatureFlag): Promise<boolean | null> {
   const cacheKey = `flag:plan:${tenantId}:${flag}`;
-  const cached = await redis.get<boolean | null>(cacheKey);
-  if (cached !== undefined) return cached;
+  const cached = await fastRedisGet(cacheKey);
+  if (cached && "value" in cached) return cached.value;
 
   const sub = await db.query.subscriptions.findFirst({
     where: eq(subscriptions.tenantId, tenantId),
@@ -50,7 +69,9 @@ async function getPlanFeature(tenantId: string, flag: FeatureFlag): Promise<bool
     ? ((sub.plan.features as Record<string, boolean>)[flag] ?? null)
     : null;
 
-  await redis.set(cacheKey, value, { ex: FLAG_CACHE_TTL });
+  if (!env.DISABLE_REDIS) {
+    void redis.set(cacheKey, { value }, { ex: FLAG_CACHE_TTL }).catch(() => {});
+  }
   return value;
 }
 
@@ -87,7 +108,9 @@ export async function setOverride(
       set: { value, setBy, ...(reason !== undefined ? { reason } : {}) },
     });
 
-  await redis.del(`flag:override:${tenantId}:${flag}`);
+  if (!env.DISABLE_REDIS) {
+    void redis.del(`flag:override:${tenantId}:${flag}`).catch(() => {});
+  }
 }
 
 export const featureFlagsManifest: ModuleManifest = {

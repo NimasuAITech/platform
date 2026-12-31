@@ -3,8 +3,22 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { sql } from "drizzle-orm";
 import { env } from "@nimasu/config";
 
-// Shared low-level postgres client (one per process).
-const client = postgres(env.DATABASE_URL);
+const globalForPg = globalThis as unknown as {
+  __nimasuPgClient?: ReturnType<typeof postgres>;
+};
+
+// Reuse a single postgres pool across Next.js HMR reloads and server chunks
+// so dev/serverless workers do not exhaust Postgres max_connections.
+const client =
+  globalForPg.__nimasuPgClient ??
+  postgres(env.DATABASE_URL, {
+    max: Number(process.env["PG_POOL_MAX"] ?? 5),
+    idle_timeout: 20,
+    max_lifetime: 60 * 30,
+    connect_timeout: 10,
+  });
+
+globalForPg.__nimasuPgClient = client;
 
 /**
  * Compose a tenant-aware drizzle client typed to the given schema. Each vertical
@@ -33,4 +47,3 @@ export function createTenantDb<TSchema extends Record<string, unknown>>(schema: 
 }
 
 export { client as pgClient };
-
